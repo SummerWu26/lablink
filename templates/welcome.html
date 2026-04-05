@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page_title %}控制台{% endblock %}
+{% block content %}
+    <body>
+    <div class="lab-dashboard">
+        <div class="lab-dashboard-hero">
+            <h1>欢迎回来</h1>
+            <p>在左侧菜单管理课题组、处理入组申请，或使用组内留言板与同伴交流。核心数据一目了然。</p>
+        </div>
+        <div class="lab-stat-grid">
+            <div class="lab-stat-card lab-stat-card--a">
+                <div class="lab-stat-label">平台课题组</div>
+                <div class="lab-stat-value">{{ total_labs }}</div>
+                <div class="lab-stat-hint">系统中已创建的课题组总数</div>
+            </div>
+            <div class="lab-stat-card lab-stat-card--b">
+                <div class="lab-stat-label">我加入的课题组</div>
+                <div class="lab-stat-value">{{ my_membership_count }}</div>
+                <div class="lab-stat-hint">已通过审核的课题组数量</div>
+            </div>
+            <div class="lab-stat-card lab-stat-card--c">
+                <div class="lab-stat-label">我负责的课题组</div>
+                <div class="lab-stat-value">{{ labs_i_lead }}</div>
+                <div class="lab-stat-hint">作为导师创建的课题组</div>
+            </div>
+            <div class="lab-stat-card lab-stat-card--d">
+                <div class="lab-stat-label">待审核入组</div>
+                <div class="lab-stat-value">{{ pending_applications }}</div>
+                <div class="lab-stat-hint">学生申请加入您课题组的待处理条数（导师）</div>
+            </div>
+        </div>
+        <div class="lab-info-panel">
+            <div class="lab-info-head">使用提示</div>
+            <div class="lab-info-body">
+                学生可使用「申请加入课题组」并填写编号；导师创建课题组后，在「入组审核」中通过或拒绝申请。加入成功后，从「我的课题组」进入对应<strong>留言板</strong>发帖与讨论。
+            </div>
+        </div>
+    </div>
+    </body>
+{% endblock %}
+{% block js %}
+    <script>
+        layui.config({
+            base: '{% static "layuiadmin/" %}'
+        }).extend({
+            index: 'lib/index'
+        }).use(['index']);
+    </script>
+{% endblock %}

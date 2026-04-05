@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page_title %}个人资料{% endblock %}
+{% block content %}
+<body>
+  <div class="lab-settings-wrap">
+    {% if messages %}
+    <div class="lab-profile-messages">
+      {% for message in messages %}
+      <div class="lab-profile-msg {% if message.tags == 'success' %}lab-profile-msg--ok{% elif message.tags == 'error' %}lab-profile-msg--err{% endif %}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="layui-card lab-settings-card">
+      <div class="layui-card-header">个人资料</div>
+      <div class="layui-card-body">
+        <form method="post" action="{% url 'up_info' %}" enctype="multipart/form-data" class="layui-form">
+          <input type="hidden" name="action" value="save_profile">
+          <div class="lab-profile-avatar-row">
+            <div class="lab-profile-avatar-preview">
+              {% if user_obj.avatar %}
+              <img src="{{ user_obj.avatar.url }}" alt="" width="96" height="96">
+              {% else %}
+              <div class="lab-profile-avatar-placeholder" aria-hidden="true">{{ user_obj.user_name|default:user_obj.user_id|slice:":1"|upper }}</div>
+              {% endif %}
+            </div>
+            <div class="lab-profile-avatar-field">
+              <label class="lab-profile-file-label">更换头像</label>
+              <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" class="lab-profile-file-input">
+              <p class="lab-profile-hint">JPG / PNG / GIF / WebP，≤ 2 MB</p>
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">账号</label>
+            <div class="layui-input-block">
+              <input type="text" class="layui-input" value="{{ user_obj.user_id }}" disabled>
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">昵称</label>
+            <div class="layui-input-block">
+              <input type="text" name="user_name" class="layui-input" required maxlength="255" value="{{ user_obj.user_name|default:'' }}" placeholder="显示名称">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">电话</label>
+            <div class="layui-input-block">
+              <input type="text" name="phone" class="layui-input" maxlength="32" value="{{ user_obj.phone|default:'' }}" placeholder="手机号或座机（可选）" autocomplete="tel">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">邮箱</label>
+            <div class="layui-input-block">
+              <input type="email" name="email" class="layui-input" maxlength="254" value="{{ user_obj.email|default:'' }}" placeholder="常用邮箱（可选）" autocomplete="email">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <div class="layui-input-block">
+              <button type="submit" class="layui-btn">保存资料</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card lab-settings-card lab-settings-card--password">
+      <div class="layui-card-header">修改密码</div>
+      <div class="layui-card-body">
+        <form method="post" action="{% url 'up_info' %}" class="layui-form">
+          <input type="hidden" name="action" value="change_password">
+          <div class="layui-form-item">
+            <label class="layui-form-label">原密码</label>
+            <div class="layui-input-block">
+              <input type="password" name="old_pass" class="layui-input" placeholder="修改密码时必填" autocomplete="current-password">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">新密码</label>
+            <div class="layui-input-block">
+              <input type="password" name="pass_word" class="layui-input" placeholder="新密码" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">确认新密码</label>
+            <div class="layui-input-block">
+              <input type="password" name="pass_word_1" class="layui-input" placeholder="再次输入新密码" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <div class="layui-input-block">
+              <button type="submit" class="layui-btn layui-btn-primary">修改密码</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+{% endblock %}

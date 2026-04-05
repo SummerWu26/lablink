@@ -1,0 +1,68 @@
+{% extends "iframe_base.html" %}
+{% block title %}我的课题组{% endblock %}
+{% block lab_breadcrumb %}
+<nav class="lab-breadcrumb" aria-label="页面路径">
+    <a href="{% url 'welcome' %}" target="lab_iframe">控制台</a>
+    <span class="lab-breadcrumb-sep">/</span>
+    <span class="lab-breadcrumb-here">我的课题组</span>
+</nav>
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>我的课题组</h1>
+    <p class="lab-sub">{{ user.user_name }} · {{ user.get_role_display }}</p>
+</div>
+<div class="lab-card">
+    {% if memberships %}
+    <div class="lab-table-wrap">
+        <table class="lab-table">
+            <thead>
+            <tr>
+                <th>编号</th>
+                <th>名称</th>
+                <th>导师</th>
+                <th>组内角色</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for m in memberships %}
+            <tr>
+                <td>{{ m.lab.lab_id }}</td>
+                <td>{{ m.lab.name }}</td>
+                <td>{{ m.lab.leader.user_name }}</td>
+                <td>{{ m.get_role_in_lab_display }}</td>
+                <td class="lab-cell-actions">
+                    <div class="lab-action-grid" aria-label="课题组功能">
+                        <a href="{% url 'board_list' m.lab.lab_id %}" class="lab-chip">留言板</a>
+                        <a href="{% url 'lab_tasks' m.lab.lab_id %}" class="lab-chip">任务</a>
+                        <a href="{% url 'lab_meetings' m.lab.lab_id %}" class="lab-chip">组会</a>
+                        <a href="{% url 'library_list' m.lab.lab_id %}" class="lab-chip">资源库</a>
+                    </div>
+                    {% if user.role == 'mentor' and m.lab.leader_id == user.user_id %}
+                    <div class="lab-action-grid lab-action-grid--export" aria-label="导出存档">
+                        <span class="lab-action-label">导出</span>
+                        <a href="{% url 'export_lab_members' m.lab.lab_id %}" class="lab-chip lab-chip--export" target="_blank" rel="noopener">成员 CSV</a>
+                        <a href="{% url 'export_lab_applications' m.lab.lab_id %}" class="lab-chip lab-chip--export" target="_blank" rel="noopener">申请 CSV</a>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--lab-text-muted); margin: 0; line-height: 1.6;">您尚未加入任何课题组。学生可申请加入，导师请先创建课题组。</p>
+    {% endif %}
+    <div class="lab-links" style="margin-top: 24px;">
+        {% if user.role != 'mentor' %}
+        <a href="{% url 'lab_join' %}">申请加入</a>
+        {% endif %}
+        {% if user.role == 'mentor' %}
+        <a href="{% url 'lab_create' %}">创建课题组</a>
+        <a href="{% url 'lab_review' %}">入组审核</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

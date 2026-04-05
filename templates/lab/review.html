@@ -1,0 +1,62 @@
+{% extends "iframe_base.html" %}
+{% block title %}入组审核{% endblock %}
+{% block lab_breadcrumb %}
+<nav class="lab-breadcrumb" aria-label="页面路径">
+    <a href="{% url 'welcome' %}" target="lab_iframe">控制台</a>
+    <span class="lab-breadcrumb-sep">/</span>
+    <span class="lab-breadcrumb-here">入组审核</span>
+</nav>
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>入组审核</h1>
+    <p class="lab-sub">待处理申请：<strong style="color: var(--lab-accent);">{{ pending_list|length }}</strong> 条</p>
+</div>
+<div class="lab-card">
+    {% if pending_list %}
+    <div class="lab-table-wrap">
+        <table class="lab-table">
+            <thead>
+            <tr>
+                <th>课题组</th>
+                <th>申请人</th>
+                <th>申请说明</th>
+                <th>时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for m in pending_list %}
+            <tr>
+                <td>{{ m.lab.name }}（#{{ m.lab.lab_id }}）</td>
+                <td>{{ m.user.user_name }}（{{ m.user.user_id }}）</td>
+                <td>{{ m.application_message|default:"—" }}</td>
+                <td>{{ m.created_at }}</td>
+                <td>
+                    <div class="lab-actions-row" style="flex-direction: column; align-items: stretch;">
+                        <form method="post" action="{% url 'lab_approve' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="membership_id" value="{{ m.membership_id }}">
+                            <button type="submit" class="lab-btn lab-btn--primary lab-btn--sm" style="width: 100%;">通过</button>
+                        </form>
+                        <form method="post" action="{% url 'lab_reject' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="membership_id" value="{{ m.membership_id }}">
+                            <input type="text" name="reject_reason" placeholder="拒绝原因（可选）">
+                            <button type="submit" class="lab-btn lab-btn--ghost lab-btn--sm" style="width: 100%; margin-top: 8px;">拒绝</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--lab-text-muted); margin: 0;">暂无待审核申请。</p>
+    {% endif %}
+    <div class="lab-links" style="margin-top: 22px;">
+        <a href="{% url 'lab_my' %}">← 返回我的课题组</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-hans">
+<head>
+    <meta charset="utf-8">
+    <title>注册 · LabLink</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static "layuiadmin/layui/css/layui.css" %}" media="all">
+    <link rel="stylesheet" href="{% static "css/lab-theme.css" %}?v=3" media="all">
+</head>
+<body class="lab-auth-body">
+<div class="lab-auth-bg"></div>
+<div class="lab-auth-center">
+    <div class="lab-auth-brand">
+        <div class="lab-auth-logo">L</div>
+        <h1>加入 LabLink</h1>
+        <p>创建账号，选择学生或导师身份</p>
+    </div>
+    <div class="lab-auth-card layui-form">
+        <div class="layui-form-item">
+            <label class="layadmin-user-login-icon layui-icon layui-icon-cellphone"></label>
+            <input type="text" name="user" placeholder="账号" class="layui-input" autocomplete="username">
+        </div>
+        <div class="layui-form-item">
+            <label class="layadmin-user-login-icon layui-icon layui-icon-password"></label>
+            <input type="password" name="password" placeholder="密码" class="layui-input" autocomplete="new-password">
+        </div>
+        <div class="layui-form-item">
+            <label class="layadmin-user-login-icon layui-icon layui-icon-password"></label>
+            <input type="password" name="repass" placeholder="确认密码" class="layui-input" autocomplete="new-password">
+        </div>
+        <div class="layui-form-item">
+            <label class="layadmin-user-login-icon layui-icon layui-icon-username"></label>
+            <input type="text" name="user_name" placeholder="昵称" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+            <label class="layadmin-user-login-icon layui-icon layui-icon-user"></label>
+            <select name="role" class="layui-input">
+                <option value="student">学生</option>
+                <option value="mentor">导师</option>
+            </select>
+        </div>
+        <div class="layui-form-item" style="margin-bottom: 8px;">
+            <a href="{% url "login" %}" class="layadmin-user-jump-change layadmin-link" style="float: right;">已有账号？去登录</a>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-fluid" lay-submit lay-filter="LAY-user-reg-submit">注 册</button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static "layuiadmin/layui/layui.js" %}"></script>
+<script>
+    layui.config({
+        base: '{% static "layuiadmin/" %}'
+    }).extend({
+        index: 'lib/index'
+    }).use(['form', 'jquery'], function () {
+        var $ = layui.jquery,
+            form = layui.form,
+            layer = layui.layer;
+        form.render();
+
+        form.on('submit(LAY-user-reg-submit)', function (obj) {
+            obj = obj.field;
+            if (obj.user == '') {
+                layer.msg('账号不能为空');
+                return false;
+            }
+            if (obj.password == '') {
+                layer.msg('密码不能为空');
+                return false;
+            }
+            if (obj.repass == '') {
+                layer.msg('确认密码不能为空');
+                return false;
+            }
+            if (obj.user_name == '') {
+                layer.msg('昵称不能为空');
+                return false;
+            }
+            if (obj.password != obj.repass) {
+                layer.msg('两次输入的密码不一致');
+                return false;
+            }
+            $.ajax({
+                type: 'POST',
+                url: '{% url "register" %}',
+                data: obj,
+                success: function (res) {
+                    if (res.code == 0) {
+                        layer.msg(res.msg, {icon: 1, time: 1000});
+                        setTimeout(function () {
+                            location.href = "/index/";
+                        }, 1000);
+                    } else {
+                        layer.msg(res.msg);
+                    }
+                },
+                error: function () {
+                    layer.msg('网络错误，请重试');
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

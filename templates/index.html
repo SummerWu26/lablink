@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+    <body class="layui-layout-body">
+    <div id="LAY_app">
+        <div class="layui-layout layui-layout-admin lab-app-shell">
+            <div class="layui-header">
+                <ul class="layui-nav layui-layout-left">
+                    <li class="layui-nav-item layadmin-flexible" lay-unselect>
+                        <a href="javascript:;" layadmin-event="flexible" title="侧边伸缩">
+                            <i class="layui-icon layui-icon-shrink-right" id="LAY_app_flexible"></i>
+                        </a>
+                    </li>
+                    <li class="layui-nav-item" lay-unselect>
+                        <a href="javascript:;" layadmin-event="refresh" title="刷新">
+                            <i class="layui-icon layui-icon-refresh-3"></i>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="layui-nav layui-layout-right" lay-filter="layadmin-layout-right">
+                    <li class="layui-nav-item" lay-unselect>
+                        <a href="{% url "notification_list" %}" target="lab_iframe" title="站内通知">
+                            <i class="layui-icon layui-icon-notice"></i>
+                            {% if unread_notifications %}
+                            <span class="lab-nav-badge">{{ unread_notifications }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="layui-nav-item" lay-unselect>
+                        <a href="javascript:;">
+                            <cite>{{ request.session.user_name }}</cite>
+                        </a>
+                        <dl class="layui-nav-child">
+                            <dd><a href="{% url "pass_page" %}" target="lab_iframe">个人资料</a></dd>
+                            <hr>
+                            <dd style="text-align: center;"><a href="{% url "logout" %}">退出系统</a></dd>
+                        </dl>
+                    </li>
+                    <li class="layui-nav-item layui-hide-xs" lay-unselect>
+                        <a href="javascript:;" layadmin-event="fullscreen">
+                            <i class="layui-icon layui-icon-screen-full"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="layui-side layui-side-menu">
+                <div class="layui-side-scroll">
+                    <div class="layui-logo">
+                        <span>LabLink</span>
+                    </div>
+                    <ul class="layui-nav layui-nav-tree" lay-shrink="all" id="LAY-system-side-menu"
+                        lay-filter="layadmin-system-side-menu">
+                        <li class="layui-nav-item layui-nav-itemed">
+                            <a href="{% url "welcome" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-home"></i>
+                                <cite>控制台</cite>
+                            </a>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="{% url "notification_list" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-notice"></i>
+                                <cite>通知</cite>
+                                {% if unread_notifications %}
+                                <span class="lab-nav-badge">{{ unread_notifications }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="{% url "lab_my" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-group"></i>
+                                <cite>我的课题组</cite>
+                            </a>
+                        </li>
+                        {% if request.session.role != 'mentor' %}
+                        <li class="layui-nav-item">
+                            <a href="{% url "lab_join" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-add-circle"></i>
+                                <cite>申请加入课题组</cite>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if request.session.role == 'mentor' %}
+                        <li class="layui-nav-item">
+                            <a href="{% url "lab_create" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-edit"></i>
+                                <cite>创建课题组</cite>
+                            </a>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="{% url "lab_review" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-survey"></i>
+                                <cite>入组审核</cite>
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="layui-nav-item">
+                            <a href="{% url "pass_page" %}" target="lab_iframe">
+                                <i class="layui-icon layui-icon-user"></i>
+                                <cite>个人资料</cite>
+                            </a>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="/admin" onclick="window.open(this.href); return false;" lay-tips="后台管理">
+                                <i class="layui-icon layui-icon-headset"></i>
+                                <cite>后台管理</cite>
+                            </a>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="{% url "logout" %}" lay-tips="退出系统">
+                                <i class="layui-icon layui-icon-auz"></i>
+                                <cite>退出系统</cite>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="layadmin-pagetabs" id="LAY_app_tabs">
+                <div class="layui-icon layadmin-tabs-control layui-icon-prev" layadmin-event="leftPage"></div>
+                <div class="layui-icon layadmin-tabs-control layui-icon-next" layadmin-event="rightPage"></div>
+                <div class="layui-icon layadmin-tabs-control layui-icon-down">
+                    <ul class="layui-nav layadmin-tabs-select" lay-filter="layadmin-pagetabs-nav">
+                        <li class="layui-nav-item" lay-unselect>
+                            <a href="javascript:;"></a>
+                            <dl class="layui-nav-child layui-anim-fadein">
+                                <dd layadmin-event="closeThisTabs"><a href="javascript:;">关闭当前标签页</a></dd>
+                                <dd layadmin-event="closeOtherTabs"><a href="javascript:;">关闭其它标签页</a></dd>
+                                <dd layadmin-event="closeAllTabs"><a href="javascript:;">关闭全部标签页</a></dd>
+                            </dl>
+                        </li>
+                    </ul>
+                </div>
+                <div class="layui-tab" lay-unauto lay-allowClose="true" lay-filter="layadmin-layout-tabs">
+                    <ul class="layui-tab-title" id="LAY_app_tabsheader">
+                        <li lay-id="home/console.html" lay-attr="{% url "welcome" %}" class="layui-this"><i
+                                class="layui-icon layui-icon-home"></i></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="layui-body" id="LAY_app_body">
+                <div class="layadmin-tabsbody-item layui-show">
+                    <iframe name="lab_iframe" id="lab_iframe" src="{% url "welcome" %}" frameborder="0" class="layadmin-iframe"></iframe>
+                </div>
+            </div>
+
+            <div class="layadmin-body-shade" layadmin-event="shade"></div>
+
+            <div id="lab-ai-assistant-root" class="lab-ai-assistant" aria-label="智能助手">
+                <button type="button" class="lab-ai-assistant-fab" id="lab-ai-fab" title="Lab 智能助手">
+                    <span class="lab-ai-assistant-fab-icon" aria-hidden="true">✦</span>
+                </button>
+                <div class="lab-ai-assistant-panel" id="lab-ai-panel" hidden>
+                    <div class="lab-ai-assistant-head">
+                        <span>Lab 智能助手</span>
+                        <button type="button" class="lab-ai-assistant-close" id="lab-ai-close" aria-label="关闭">&times;</button>
+                    </div>
+                    <p class="lab-ai-assistant-hint">可闲聊，也可询问与你账号相关的任务、课题组留言与通知（基于当前可见数据摘要）。</p>
+                    <div class="lab-ai-assistant-messages" id="lab-ai-messages"></div>
+                    <div class="lab-ai-assistant-input">
+                        <textarea id="lab-ai-input" rows="2" placeholder="输入问题后发送…"></textarea>
+                        <button type="button" class="lab-btn lab-btn--primary" id="lab-ai-send">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+{% endblock content %}
+{% block js %}
+    <script>
+        layui.config({
+            base: '{% static "layuiadmin/" %}'
+        }).extend({
+            index: 'lib/index'
+        }).use('index');
+    </script>
+    <script>
+    (function () {
+        var fab = document.getElementById('lab-ai-fab');
+        var panel = document.getElementById('lab-ai-panel');
+        var closeBtn = document.getElementById('lab-ai-close');
+        var sendBtn = document.getElementById('lab-ai-send');
+        var inputEl = document.getElementById('lab-ai-input');
+        var box = document.getElementById('lab-ai-messages');
+        var chatUrl = '{% url "lab_assistant_chat" %}';
+        var history = [];
+
+        function escapeHtml(s) {
+            var d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function appendMsg(role, text) {
+            var wrap = document.createElement('div');
+            wrap.className = 'lab-ai-msg lab-ai-msg--' + role;
+            var inner = document.createElement('div');
+            inner.className = 'lab-ai-msg-inner';
+            inner.innerHTML = role === 'assistant' ? escapeHtml(text).replace(/\n/g, '<br>') : escapeHtml(text).replace(/\n/g, '<br>');
+            wrap.appendChild(inner);
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function setLoading(on) {
+            sendBtn.disabled = on;
+            inputEl.disabled = on;
+        }
+
+        function togglePanel() {
+            if (panel.hasAttribute('hidden')) {
+                panel.removeAttribute('hidden');
+                fab.setAttribute('aria-expanded', 'true');
+                inputEl.focus();
+            } else {
+                panel.setAttribute('hidden', '');
+                fab.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        fab.addEventListener('click', function (e) {
+            e.stopPropagation();
+            togglePanel();
+        });
+        closeBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            panel.setAttribute('hidden', '');
+            fab.setAttribute('aria-expanded', 'false');
+        });
+
+        function send() {
+            var text = (inputEl.value || '').trim();
+            if (!text) return;
+            appendMsg('user', text);
+            inputEl.value = '';
+            setLoading(true);
+            fetch(chatUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text, history: history })
+            }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+                setLoading(false);
+                if (!res.ok) {
+                    appendMsg('assistant', '错误：' + (res.j.error || res.j.detail || '请求失败'));
+                    return;
+                }
+                var reply = res.j.reply || '';
+                appendMsg('assistant', reply);
+                history.push({ role: 'user', content: text });
+                history.push({ role: 'assistant', content: reply });
+                if (history.length > 24) {
+                    history = history.slice(-24);
+                }
+            }).catch(function () {
+                setLoading(false);
+                appendMsg('assistant', '网络异常，请稍后重试。');
+            });
+        }
+
+        sendBtn.addEventListener('click', send);
+        inputEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+            }
+        });
+    })();
+    </script>
+{% endblock js %}

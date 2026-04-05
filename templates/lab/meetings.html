@@ -1,0 +1,74 @@
+{% extends "iframe_base.html" %}
+{% block title %}组会日程 · {{ lab.name }}{% endblock %}
+{% block lab_breadcrumb %}
+{% include "lab/_lab_breadcrumb.html" with lab=lab page_title="组会日程" %}
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>组会 / 日程</h1>
+    <p class="lab-sub">{{ lab.name }} · 仅站内列表</p>
+</div>
+{% if is_leader %}
+<div class="lab-card lab-form">
+    <h2 style="font-size: 1rem; margin: 0 0 8px;">添加日程</h2>
+    {% if error %}<div class="lab-alert lab-alert--error">{{ error }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label>主题</label>
+        <input type="text" name="topic" required maxlength="255">
+        <label>时间</label>
+        <input type="datetime-local" name="start_at" required>
+        <label>腾讯会议 / 链接（可选）</label>
+        <input type="text" name="meeting_url" placeholder="https://meeting.tencent.com/...">
+        <button type="submit" class="lab-btn lab-btn--primary">保存</button>
+    </form>
+</div>
+{% endif %}
+<div class="lab-card" style="margin-top: 20px;">
+    <h2 style="font-size: 1rem; margin: 0 0 16px;">日程列表</h2>
+    {% if meetings %}
+    <div class="lab-table-wrap">
+        <table class="lab-table">
+            <thead>
+            <tr>
+                <th>时间</th>
+                <th>主题</th>
+                <th>会议链接</th>
+                {% if is_leader %}<th>操作</th>{% endif %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for m in meetings %}
+            <tr>
+                <td>{{ m.start_at }}</td>
+                <td>{{ m.topic }}</td>
+                <td>
+                    {% if m.meeting_url %}
+                    <a href="{{ m.meeting_url }}" target="_blank" rel="noopener">进入会议</a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                {% if is_leader %}
+                <td>
+                    <form method="post" action="{% url 'lab_meeting_delete' lab.lab_id m.meeting_id %}" style="display:inline;" onsubmit="return confirm('删除该日程？');">
+                        {% csrf_token %}
+                        <button type="submit" class="lab-btn-link">删除</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--lab-text-muted); margin: 0;">暂无日程。</p>
+    {% endif %}
+    <div class="lab-links" style="margin-top: 20px;">
+        <a href="{% url 'board_list' lab.lab_id %}">留言板</a>
+        <a href="{% url 'library_list' lab.lab_id %}">资源库</a>
+        <a href="{% url 'lab_tasks' lab.lab_id %}">任务</a>
+    </div>
+</div>
+{% endblock %}

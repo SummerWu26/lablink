@@ -1,0 +1,242 @@
+/**
+ * 课题组协作后台 — 与前台 LabLink 一致的深蓝 + 青色强调
+ * 在 SimpleUI 主题之后加载，用于覆盖默认蓝 / 灰
+ */
+
+:root {
+  --lc-admin-accent: #06b6d4;
+  --lc-admin-accent-bright: #22d3ee;
+  --lc-admin-accent-dim: rgba(6, 182, 212, 0.18);
+  --lc-admin-bg-deep: #0b1220;
+  --lc-admin-bg-panel: #0f172a;
+  --lc-admin-bg-elevated: #1e293b;
+  --lc-admin-text: #e2e8f0;
+  --lc-admin-text-muted: #94a3b8;
+  --lc-admin-border: rgba(148, 163, 184, 0.14);
+  --lc-admin-sidebar: #0f172a;
+  --lc-admin-sidebar-hover: #1e293b;
+  --lc-admin-font: "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+
+html,
+body {
+  font-family: var(--lc-admin-font) !important;
+}
+
+/* —— 主框架首页（index）侧栏与顶栏 —— */
+.menu .el-menu-item.is-active,
+.menu .el-menu .is-active {
+  color: var(--lc-admin-accent-bright) !important;
+  border-right: 3px solid var(--lc-admin-accent) !important;
+  background-color: rgba(6, 182, 212, 0.08) !important;
+}
+
+.is-active .el-submenu__title {
+  color: var(--lc-admin-accent-bright) !important;
+}
+
+.menu .el-menu-item:hover,
+.menu .el-submenu__title:hover {
+  background-color: var(--lc-admin-sidebar-hover) !important;
+}
+
+.menu,
+.menu .el-menu-item-group {
+  background-color: var(--lc-admin-sidebar) !important;
+}
+
+.menu .el-menu-item {
+  background-color: #111c2e !important;
+  border-right: 3px solid transparent;
+}
+
+.menu .el-submenu__title {
+  background-color: #152032 !important;
+}
+
+.navbar {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.98) 0%,
+    rgba(30, 41, 59, 0.95) 100%
+  ) !important;
+  border-bottom: 1px solid var(--lc-admin-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+.navbar .el-breadcrumb__inner,
+.navbar .el-breadcrumb__separator {
+  color: var(--lc-admin-text-muted) !important;
+}
+
+.logo-wrap {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%) !important;
+  border-bottom: 1px solid var(--lc-admin-border) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+}
+
+.logo-wrap span {
+  color: var(--lc-admin-text) !important;
+}
+
+html body .el-button--primary,
+.el-button--primary {
+  background-color: var(--lc-admin-accent) !important;
+  border-color: var(--lc-admin-accent) !important;
+}
+
+.el-button--primary:focus,
+.el-button--primary:hover {
+  background-color: #0891b2 !important;
+  border-color: #0891b2 !important;
+  color: #fff !important;
+}
+
+.el-button--text,
+.el-dropdown-menu__item:focus,
+.el-dropdown-menu__item:not(.is-disabled):hover {
+  color: var(--lc-admin-accent) !important;
+}
+
+.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active {
+  color: var(--lc-admin-accent) !important;
+  border-bottom-color: var(--lc-admin-accent) !important;
+}
+
+/* Element 主色由蓝改青（覆盖各主题里的 #409eff） */
+.el-button--text,
+tbody a:link,
+tbody a:visited,
+a:link,
+a:visited {
+  color: #0891b2 !important;
+}
+
+tbody a:hover {
+  color: var(--lc-admin-accent-bright) !important;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+input[type="tel"]:focus,
+textarea:focus,
+select:focus,
+.vTextField:focus {
+  border-color: var(--lc-admin-accent) !important;
+}
+
+tbody tr:hover td,
+tbody tr:hover th {
+  background-color: var(--lc-admin-accent-dim) !important;
+}
+
+/* —— 独立页（base.html：列表 / 编辑 / 弹窗）—— */
+body {
+  background: #f1f5f9 !important;
+}
+
+#container #content {
+  background: transparent !important;
+}
+
+#content {
+  padding: 20px 24px !important;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important;
+  color: var(--lc-admin-text) !important;
+  border-radius: 8px 8px 0 0 !important;
+  border: 1px solid var(--lc-admin-border) !important;
+  border-bottom: none !important;
+  font-weight: 600 !important;
+}
+
+.module,
+.inline-group {
+  border-radius: 0 0 10px 10px !important;
+  border: 1px solid var(--lc-admin-border) !important;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden;
+  margin-bottom: 20px !important;
+  background: #fff !important;
+}
+
+.submit-row {
+  background: #f8fafc !important;
+  border-top: 1px solid var(--lc-admin-border) !important;
+}
+
+.object-tools a {
+  background: var(--lc-admin-accent) !important;
+  border-radius: 8px !important;
+}
+
+.object-tools a:hover {
+  background: #0891b2 !important;
+}
+
+/* —— 登录页（与 login.html 内联一致；兜底覆盖 Element 等）—— */
+html {
+  height: 100% !important;
+  background: linear-gradient(165deg, #020617 0%, #0f172a 42%, #0c4a6e 100%) !important;
+  background-color: #020617 !important;
+}
+
+body.bg {
+  margin: 0 !important;
+  min-height: 100vh !important;
+  background: linear-gradient(165deg, #020617 0%, #0f172a 42%, #0c4a6e 100%) !important;
+  background-image: none !important;
+  background-color: #020617 !important;
+}
+
+.login-decorator {
+  background: transparent !important;
+}
+
+/* 若仍加载粒子容器，避免盖住背景 */
+#particles-js {
+  display: none !important;
+}
+
+body.bg .login-main {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid var(--lc-admin-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(8px);
+}
+
+body.bg .header {
+  color: var(--lc-admin-text) !important;
+}
+
+body.bg .logo img {
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.35));
+}
+
+body.bg .forgot-password,
+body.bg .password-reset-link a {
+  color: var(--lc-admin-accent-bright) !important;
+}
+
+/* —— 后台首页快捷入口卡片 —— */
+#home .el-card {
+  border-radius: 12px !important;
+  border: 1px solid var(--lc-admin-border) !important;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08) !important;
+}
+
+#home .box-card .el-card__header {
+  background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border-bottom: 1px solid var(--lc-admin-border) !important;
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}

@@ -1,0 +1,49 @@
+{% extends "iframe_base.html" %}
+{% block title %}站内通知{% endblock %}
+{% block lab_breadcrumb %}
+<nav class="lab-breadcrumb" aria-label="页面路径">
+    <a href="{% url 'welcome' %}" target="lab_iframe">控制台</a>
+    <span class="lab-breadcrumb-sep">/</span>
+    <span class="lab-breadcrumb-here">通知</span>
+</nav>
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>站内通知</h1>
+    <p class="lab-sub">入组结果、留言回复、置顶提醒等</p>
+</div>
+<div class="lab-card">
+    {% if items %}
+    <form method="post" style="margin-bottom: 16px;">
+        {% csrf_token %}
+        <button type="submit" class="lab-btn lab-btn--ghost" style="margin-top: 0;">全部标为已读</button>
+    </form>
+    <ul class="lab-notify-list">
+        {% for n in items %}
+        <li class="lab-notify-item{% if not n.is_read %} lab-notify-item--unread{% endif %}">
+            <a href="{% url 'notification_read_go' n.notification_id %}" class="lab-notify-link">
+                <span class="lab-notify-title">{{ n.title }}</span>
+                <span class="lab-notify-meta">{{ n.get_kind_display }} · {{ n.created_at }}</span>
+                {% if n.body %}
+                <span class="lab-notify-body">{{ n.body|truncatechars:200 }}</span>
+                {% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--lab-text-muted); margin: 0;">暂无通知。</p>
+    {% endif %}
+</div>
+{% if request.GET.parent_reload %}
+<script>
+(function () {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.location.reload();
+    }
+  } catch (e) {}
+})();
+</script>
+{% endif %}
+{% endblock %}

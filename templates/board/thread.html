@@ -1,0 +1,37 @@
+{% extends "iframe_base.html" %}
+{% block title %}{{ thread.title|default:"帖子" }} · {{ lab.name }}{% endblock %}
+{% block lab_breadcrumb %}
+{% include "lab/_lab_breadcrumb.html" with lab=lab mid_board=True page_title=thread.title|default:"（无标题）"|truncatechars:36 %}
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1 style="font-size: 22px;">{{ thread.title|default:"（无标题）" }}</h1>
+    <p class="lab-sub">{{ thread.author.user_name }} · {{ thread.created_at }}{% if thread.is_pinned %} · <span class="lab-pin" style="vertical-align: middle;">置顶</span>{% endif %}</p>
+</div>
+<div class="lab-post">
+    <div style="color: var(--lab-text); line-height: 1.75;">{{ thread.body|linebreaks }}</div>
+    {% if is_leader %}
+    <form method="post" action="{% url 'board_pin' lab.lab_id thread.thread_id %}" style="margin-top: 16px;">
+        {% csrf_token %}
+        <button type="submit" class="lab-btn lab-btn--ghost lab-btn--sm">{% if thread.is_pinned %}取消置顶{% else %}置顶本帖{% endif %}</button>
+    </form>
+    {% endif %}
+</div>
+<h3 style="color: var(--lab-text-muted); font-size: 14px; margin: 28px 0 14px; letter-spacing: 0.06em;">回复</h3>
+{% for r in replies %}
+<div class="lab-reply">
+    <div class="lab-meta">{{ r.author.user_name }} · {{ r.created_at }}</div>
+    <div style="color: var(--lab-text); line-height: 1.65;">{{ r.body|linebreaks }}</div>
+</div>
+{% empty %}
+<p style="color: var(--lab-text-muted);">暂无回复，成为第一个回复的人吧。</p>
+{% endfor %}
+<div class="lab-card lab-form" style="margin-top: 24px;">
+    <h3 style="margin: 0 0 16px; font-size: 16px; color: #fff;">发表回复</h3>
+    <form method="post">
+        {% csrf_token %}
+        <textarea name="body" required placeholder="输入回复内容"></textarea>
+        <button type="submit" class="lab-btn lab-btn--primary">提交回复</button>
+    </form>
+</div>
+{% endblock %}

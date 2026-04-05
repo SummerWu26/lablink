@@ -1,0 +1,23 @@
+{% comment %}
+  课题组内页面面包屑；链接使用 target="lab_iframe" 以在父级主框架中切换子页面。
+  参数：lab, page_title；可选 mid_library / mid_board 在标题前插入「资源库」「留言板」链接。
+{% endcomment %}
+{% if lab %}
+<nav class="lab-breadcrumb" aria-label="页面路径">
+    <a href="{% url 'lab_my' %}" target="lab_iframe">我的课题组</a>
+    <span class="lab-breadcrumb-sep">/</span>
+    <a href="{% url 'board_list' lab.lab_id %}" target="lab_iframe">{{ lab.name }}</a>
+    {% if mid_library %}
+    <span class="lab-breadcrumb-sep">/</span>
+    <a href="{% url 'library_list' lab.lab_id %}" target="lab_iframe">资源库</a>
+    {% endif %}
+    {% if mid_board %}
+    <span class="lab-breadcrumb-sep">/</span>
+    <a href="{% url 'board_list' lab.lab_id %}" target="lab_iframe">留言板</a>
+    {% endif %}
+    {% if page_title %}
+    <span class="lab-breadcrumb-sep">/</span>
+    <span class="lab-breadcrumb-here">{{ page_title }}</span>
+    {% endif %}
+</nav>
+{% endif %}

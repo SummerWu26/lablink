@@ -1,0 +1,36 @@
+{% if preview.mode == 'pdf' %}
+<div class="lab-preview-frame-wrap">
+    <iframe src="{{ preview.url }}" class="lab-preview-iframe" title="PDF 预览"></iframe>
+</div>
+{% elif preview.mode == 'image' %}
+<div class="lab-preview-image-wrap">
+    <img src="{{ preview.url }}" alt="预览">
+</div>
+{% elif preview.mode == 'csv' %}
+<div class="lab-preview-table-wrap">
+    <table class="lab-table lab-preview-csv">
+        {% for row in preview.rows %}
+        <tr>
+            {% for cell in row %}
+            <td>{{ cell|default:"" }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    {% if preview.truncated %}
+    <p class="lab-library-hint">仅显示文件前部内容（体积限制）。</p>
+    {% endif %}
+</div>
+{% elif preview.mode == 'code' %}
+<pre class="lab-preview-code">{% if preview.text %}{{ preview.text }}{% endif %}</pre>
+{% if preview.truncated %}
+<p class="lab-library-hint">仅显示前 {{ preview.text|length }} 字符以内（预览限制）。</p>
+{% endif %}
+{% else %}
+<div class="lab-preview-fallback">
+    <p style="color: var(--lab-text-muted); margin: 0 0 12px;">{{ preview.message|default:"无法预览" }}</p>
+    {% if file_url %}
+    <a href="{{ file_url }}" download class="lab-btn lab-btn--primary" style="margin-top: 0;">下载文件</a>
+    {% endif %}
+</div>
+{% endif %}

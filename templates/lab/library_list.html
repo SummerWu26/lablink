@@ -1,0 +1,119 @@
+{% extends "iframe_base.html" %}
+{% block title %}资源库 · {{ lab.name }}{% endblock %}
+{% block lab_breadcrumb %}
+{% include "lab/_lab_breadcrumb.html" with lab=lab page_title="资源库" %}
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>文件资源库</h1>
+    <p class="lab-sub">{{ lab.name }} · 共享资料 / 论文 / 代码 / 数据集 / 其他 · 支持版本管理与在线预览</p>
+</div>
+
+<div class="lab-card lab-form" style="margin-bottom: 20px;">
+    <h2 style="font-size: 1rem; margin: 0 0 12px;">筛选</h2>
+    <form method="get" class="lab-library-filters">
+        <label for="f-kind">类型</label>
+        <select id="f-kind" name="kind" onchange="this.form.submit()">
+            <option value="">全部</option>
+            {% for val, label in kind_choices %}
+            <option value="{{ val }}" {% if filter_kind == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <label for="f-task">关联任务</label>
+        <select id="f-task" name="task" onchange="this.form.submit()">
+            <option value="">全部</option>
+            {% for t in tasks_for_filter %}
+            <option value="{{ t.task_id }}" {% if filter_task == t.task_id|stringformat:"d" %}selected{% endif %}>{{ t.title }}</option>
+            {% endfor %}
+        </select>
+        <label for="f-project">项目关键字</label>
+        <input id="f-project" type="text" name="project" value="{{ filter_project }}" placeholder="项目分类名">
+        <label for="f-q">搜索</label>
+        <input id="f-q" type="text" name="q" value="{{ filter_q }}" placeholder="标题 / 说明">
+        <button type="submit" class="lab-btn lab-btn--primary" style="margin-top: 0;">应用筛选</button>
+    </form>
+    {% if project_tags %}
+    <p class="lab-library-hint">已有项目标签：
+        {% for p in project_tags %}
+        <a href="?project={{ p|urlencode }}">{{ p }}</a>{% if not forloop.last %} · {% endif %}
+        {% endfor %}
+    </p>
+    {% endif %}
+</div>
+
+<details class="lab-details-new-resource lab-card lab-form" style="margin-bottom: 20px;" {% if open_new_panel %}open{% endif %}>
+    <summary>新建资源（首版文件）</summary>
+    <div class="lab-details-body">
+        {% if error %}<div class="lab-alert lab-alert--error">{{ error }}</div>{% endif %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>标题</label>
+            <input type="text" name="title" required maxlength="255" placeholder="资源名称">
+            <label>类型</label>
+            <select name="kind">
+                {% for val, label in kind_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+            <label>说明（可选）</label>
+            <textarea name="description" rows="2" placeholder="简要说明"></textarea>
+            <label>关联任务（可选）</label>
+            <select name="lab_task_id">
+                <option value="">— 不关联 —</option>
+                {% for t in tasks %}
+                <option value="{{ t.task_id }}">{{ t.title }}</option>
+                {% endfor %}
+            </select>
+            <label>项目分类（可选）</label>
+            <input type="text" name="project_name" maxlength="128" placeholder="如：毕业设计 / 竞赛项目">
+            <label>首版文件</label>
+            <input type="file" name="file" required>
+            <label>版本说明（可选）</label>
+            <input type="text" name="change_note" maxlength="500" placeholder="如：初稿">
+            <p class="lab-library-hint">单文件不超过 {{ max_mb }} MB；各类型允许的扩展名见详情页说明。</p>
+            <button type="submit" class="lab-btn lab-btn--primary">创建并上传</button>
+        </form>
+    </div>
+</details>
+
+<div class="lab-card" style="margin-top: 20px;">
+    <h2 style="font-size: 1rem; margin: 0 0 16px;">资源列表</h2>
+    {% if resources %}
+    <div class="lab-table-wrap">
+        <table class="lab-table">
+            <thead>
+            <tr>
+                <th>标题</th>
+                <th>类型</th>
+                <th>任务 / 项目</th>
+                <th>版本数</th>
+                <th>更新</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for r in resources %}
+            <tr>
+                <td><strong>{{ r.title }}</strong></td>
+                <td>{{ r.get_kind_display }}</td>
+                <td>
+                    {% if r.lab_task %}<span class="lab-tag">任务: {{ r.lab_task.title }}</span><br>{% endif %}
+                    {% if r.project_name %}<span class="lab-tag lab-tag--muted">项目: {{ r.project_name }}</span>{% else %}{% if not r.lab_task %}—{% endif %}{% endif %}
+                </td>
+                <td>{{ r.version_count }}</td>
+                <td>{{ r.created_at }}</td>
+                <td><a href="{% url 'library_detail' lab.lab_id r.resource_id %}" class="lab-chip">详情 / 预览</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--lab-text-muted); margin: 0;">暂无资源，可展开上方「新建资源」上传。</p>
+    {% endif %}
+    <div class="lab-links" style="margin-top: 20px;">
+        <a href="{% url 'board_list' lab.lab_id %}">留言板</a>
+        <a href="{% url 'lab_tasks' lab.lab_id %}">任务</a>
+    </div>
+</div>
+{% endblock %}

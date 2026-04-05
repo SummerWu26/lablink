@@ -1,0 +1,29 @@
+{% extends "iframe_base.html" %}
+{% block title %}创建课题组{% endblock %}
+{% block lab_breadcrumb %}
+<nav class="lab-breadcrumb" aria-label="页面路径">
+    <a href="{% url 'welcome' %}" target="lab_iframe">控制台</a>
+    <span class="lab-breadcrumb-sep">/</span>
+    <span class="lab-breadcrumb-here">创建课题组</span>
+</nav>
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1>创建课题组</h1>
+    <p class="lab-sub">填写名称与简介，创建后您将自动成为该组导师。</p>
+</div>
+<div class="lab-card lab-form">
+    {% if error %}<div class="lab-alert lab-alert--error">{{ error }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label>课题组名称</label>
+        <input type="text" name="name" required maxlength="255" placeholder="例如：机器学习与数据挖掘课题组">
+        <label>简介</label>
+        <textarea name="description" placeholder="研究方向、组内要求等（可选）"></textarea>
+        <button type="submit" class="lab-btn lab-btn--primary">创建课题组</button>
+    </form>
+    <div class="lab-links">
+        <a href="{% url 'lab_my' %}">← 返回我的课题组</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "iframe_base.html" %}
+{% block title %}预览 · {{ resource.title }} v{{ version.version_no }}{% endblock %}
+{% block lab_breadcrumb %}
+{% include "lab/_lab_breadcrumb.html" with lab=lab mid_library=True page_title="预览" %}
+{% endblock %}
+{% block body %}
+<div class="lab-page-header">
+    <h1 style="font-size: 18px;">{{ resource.title }} · v{{ version.version_no }}</h1>
+    <p class="lab-sub"><a href="{% url 'library_detail' lab.lab_id resource.resource_id %}?v={{ version.version_id }}" target="lab_iframe" style="color: var(--lab-accent);">返回资源详情</a></p>
+</div>
+<div class="lab-card">
+    {% include "lab/_library_preview_block.html" with preview=preview file_url=version.file.url %}
+</div>
+{% endblock %}
